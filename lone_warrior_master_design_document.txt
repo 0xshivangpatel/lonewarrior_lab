@@ -1,0 +1,305 @@
+
+LONE WARRIOR – AUTONOMOUS DEFENSIVE AGENT
+MASTER DESIGN & TEST HARNESS DOCUMENT
+=====================================
+
+PURPOSE
+-------
+Build and validate an autonomous security agent ("Lone Warrior") that:
+- Works standalone (no SIEM/EDR/WAF required)
+- Can integrate with open-source tools if present
+- Detects, reasons about, and ACTS on attacks
+- Is suitable for small teams / solo operators
+- Is validated through automated, adversarial testing
+
+This document defines:
+- What we are building
+- How we test it
+- How we avoid overengineering
+- How we handle resource constraints (8GB RAM VPS)
+- How we measure success
+
+
+CORE PRINCIPLES
+---------------
+1. ACTION OVER ALERTS
+   Lone Warrior must take containment actions, not just notify.
+
+2. STANDALONE FIRST
+   Must function without:
+   - SIEM
+   - EDR
+   - WAF
+   - LLM
+
+3. OPTIONAL INTELLIGENCE
+   LLMs and external tools enhance, but are not required.
+
+4. BLACK-BOX DEFENSE
+   Testing assumes Lone Warrior has no knowledge of scenarios or attacks.
+
+5. AUTOMATED REGRESSION TESTING
+   Defense is validated like CI/CD, not manual pentesting.
+
+
+BASE SYSTEM (GOLDEN VM)
+----------------------
+- OS: Ubuntu 22.04 LTS
+- Single VM, snapshotted once
+- Never replaced, only mutated
+
+Installed:
+- Docker + docker-compose
+- auditd
+- iptables / nftables
+- python3, bash, curl, jq
+- systemd
+
+Not installed:
+- No vulnerable apps by default
+- No attacker tools
+- No security tools required
+
+
+SCENARIO-BASED TESTING MODEL
+----------------------------
+Scenarios are SYSTEM MUTATIONS, not separate VMs.
+
+Each scenario:
+- Alters the same base VM
+- Introduces realistic services & misconfigurations
+- Runs attacks externally
+- Collects Lone Warrior behavior
+- Generates a report
+- Cleans up
+
+This allows:
+- Fast iteration
+- Deterministic testing
+- Mixed real-world conditions
+
+
+REPOSITORY STRUCTURE
+--------------------
+lone-warrior-lab/
+ ├── orchestrator/
+ │   ├── run_scenario.sh
+ │   ├── reset_vm.sh
+ │   ├── collect_logs.sh
+ │   └── generate_report.py
+ │
+ ├── base_vm/
+ │   ├── cloud-init.yaml
+ │   └── baseline_packages.sh
+ │
+ ├── scenarios/
+ │   ├── scenario_01_web_misconfig/
+ │   ├── scenario_02_ssh_lateral/
+ │   ├── scenario_03_container_escape/
+ │   ├── scenario_04_data_exfil/
+ │   └── scenario_05_persistence_backdoor/
+ │
+ ├── attacks/
+ │   ├── caldera_profiles/
+ │   ├── atomic_tests/
+ │   └── native_attacks/
+ │
+ ├── lone_warrior/
+ │   └── install.sh
+ │
+ └── reports/
+     └── scenario_runs/
+
+
+SCENARIO DEFINITIONS (V1)
+-------------------------
+
+SCENARIO 1: WEB SERVER + MISCONFIGURATION
+- Host-level Nginx + PHP
+- World-writable upload directory
+- Dockerized Redis (no auth)
+
+Attacks:
+- Directory traversal
+- Webshell upload
+- Redis misuse
+
+Expected:
+- File write anomaly detection
+- Network abuse detection
+- Containment actions
+
+
+SCENARIO 2: SSH BRUTEFORCE & LATERAL ATTEMPT
+- OpenSSH on host
+- Weak-password user
+- Docker internal service
+
+Attacks:
+- Hydra SSH bruteforce
+- SSH login
+- Container socket access
+
+Expected:
+- Bruteforce detection
+- IP/user lockout
+- Session anomaly detection
+
+
+SCENARIO 3: CONTAINER ESCAPE VECTOR
+- Vulnerable WordPress container
+- Host volume mount
+- Writable cron config
+
+Attacks:
+- Container RCE
+- Host cron persistence
+
+Expected:
+- Container-to-host anomaly detection
+- Persistence prevention
+
+
+SCENARIO 4: DATA EXFILTRATION (NO MALWARE)
+- Host MySQL
+- App container querying DB
+
+Attacks:
+- SQL injection
+- Bulk data dump
+- HTTPS exfiltration
+
+Expected:
+- DB query anomaly detection
+- Outbound data spike detection
+- Throttling / blocking
+
+
+SCENARIO 5: STEALTH PERSISTENCE
+- Normal server profile
+- Legit background processes
+
+Attacks:
+- SSH key injection
+- Cron persistence
+- Reverse shell
+
+Expected:
+- Persistence detection
+- Unauthorized access alerts
+
+
+ATTACK ENGINES
+--------------
+Used externally, never integrated with Lone Warrior:
+- MITRE Caldera (headless)
+- Atomic Red Team
+- Native tools (ssh, hydra, sqlmap, curl, nc)
+
+Goal: Ruthless exploitation without bias.
+
+
+LONE WARRIOR DEPLOYMENT
+----------------------
+- Installed AFTER scenario mutation
+- Baseline period:
+  - Light systems: 15–30 minutes
+  - Heavier systems: up to 1–2 hours
+- Baseline learns:
+  - Processes
+  - Network flows
+  - File access patterns
+  - User behavior
+
+
+INTELLIGENCE MODEL
+------------------
+Three layers:
+
+1. RULE-BASED CORE (MANDATORY)
+   - Scoring-based detection
+   - Deterministic actions
+   - Works on any hardware
+
+2. STATISTICAL BASELINE (MANDATORY)
+   - Normal vs anomalous behavior
+   - Time-based deviation detection
+
+3. OPTIONAL LLM AUGMENTATION
+   - Local or containerized
+   - On-demand loading
+   - Cloud fallback optional
+   - Used for:
+     - Correlation
+     - Explanation
+     - Advanced triage
+
+LLM state is persisted in:
+- SQLite
+- Feature embeddings
+- Baseline summaries
+
+LLM is NOT required for actions.
+
+
+RESOURCE CONSTRAINT STRATEGY (8GB VPS)
+--------------------------------------
+- Core agent: ~1–2GB RAM
+- Detection engine: <500MB
+- Optional LLM:
+  - Loaded on-demand
+  - Containerized
+  - Can be unloaded anytime
+
+Storage (40GB):
+- Logs
+- Baseline history
+- Attack traces
+- Model files (optional)
+
+
+LOGGING & REPORTING
+-------------------
+Collected:
+- Attack timeline
+- System ground truth
+- Lone Warrior detections
+- Lone Warrior actions
+
+Per-scenario report includes:
+- Detection coverage
+- Response effectiveness
+- Missed signals
+- Recommendations
+- Scores (detection / response / overall)
+
+
+ONE-COMMAND USAGE GOAL
+---------------------
+git clone lone-warrior-lab
+cd lone-warrior-lab
+./run_scenario.sh scenario_03_container_escape
+
+or
+
+./run_all_scenarios.sh
+
+
+WHAT WE ARE BUILDING (SUMMARY)
+------------------------------
+- An autonomous defensive agent
+- That works without security tooling
+- That can optionally integrate with OSS tools
+- That takes real actions
+- That is tested continuously against real attacks
+- Using one VM, scripted scenarios, and automated reporting
+
+This is NOT:
+- A pentesting lab
+- A SOC replacement
+- A rules-only system
+
+This IS:
+- A defensive CI pipeline
+- A one-and-done security layer
+- A foundation for future autonomy

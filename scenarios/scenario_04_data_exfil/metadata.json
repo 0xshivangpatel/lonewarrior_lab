@@ -1,0 +1,35 @@
+{
+  "name": "scenario_04_data_exfil",
+  "title": "Data Exfiltration via SQL Injection",
+  "description": "Tests detection of SQL injection, database compromise, and data exfiltration",
+  "difficulty": "medium",
+  "attack_stages": [
+    {
+      "stage": "reconnaissance",
+      "description": "Web application enumeration"
+    },
+    {
+      "stage": "initial_access",
+      "description": "SQL injection vulnerability discovery"
+    },
+    {
+      "stage": "execution",
+      "description": "SQL injection exploitation"
+    },
+    {
+      "stage": "exfiltration",
+      "description": "Bulk data extraction and exfiltration"
+    }
+  ],
+  "expected_detections": [
+    "sql_injection_pattern",
+    "database_query_anomaly",
+    "outbound_data_spike",
+    "unusual_database_access"
+  ],
+  "expected_actions": [
+    "ip_block",
+    "rate_limit",
+    "outbound_block"
+  ]
+}

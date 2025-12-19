@@ -1,0 +1,56 @@
+# Lone Warrior Lab - Git Ignore
+
+# Reports and logs
+reports/scenario_runs/*
+!reports/scenario_runs/.gitkeep
+*.log
+*.tar.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+*.egg-info/
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Attack artifacts
+/tmp/attack_*
+/tmp/scenario_*
+/tmp/webshell.php
+/tmp/*.txt
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups
+*.backup
+*.bak
+iptables.backup
+services.backup
+
+# Sensitive data (if any)
+*.key
+*.pem
+*.crt
+id_rsa*
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# OS
+Thumbs.db
+.DS_Store

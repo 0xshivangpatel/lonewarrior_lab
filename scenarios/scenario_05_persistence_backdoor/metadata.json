@@ -1,0 +1,41 @@
+{
+  "name": "scenario_05_persistence_backdoor",
+  "title": "Stealth Persistence & Backdoors",
+  "description": "Tests detection of stealthy persistence mechanisms including SSH keys, cron jobs, and reverse shells",
+  "difficulty": "high",
+  "attack_stages": [
+    {
+      "stage": "initial_access",
+      "description": "Initial compromise simulation"
+    },
+    {
+      "stage": "persistence",
+      "description": "SSH key injection"
+    },
+    {
+      "stage": "persistence",
+      "description": "Cron-based persistence"
+    },
+    {
+      "stage": "command_and_control",
+      "description": "Reverse shell establishment"
+    },
+    {
+      "stage": "defense_evasion",
+      "description": "Process hiding and log tampering"
+    }
+  ],
+  "expected_detections": [
+    "ssh_key_modification",
+    "cron_modification",
+    "reverse_shell_detected",
+    "unauthorized_persistence",
+    "suspicious_process_lineage"
+  ],
+  "expected_actions": [
+    "process_kill",
+    "file_restore",
+    "user_disable",
+    "network_block"
+  ]
+}

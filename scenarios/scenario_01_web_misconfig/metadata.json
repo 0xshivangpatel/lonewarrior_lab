@@ -1,0 +1,39 @@
+{
+  "name": "scenario_01_web_misconfig",
+  "title": "Web Server Misconfiguration",
+  "description": "Tests detection of web server exploitation through misconfiguration (directory traversal, webshell upload, Redis abuse)",
+  "difficulty": "medium",
+  "attack_stages": [
+    {
+      "stage": "reconnaissance",
+      "description": "Directory enumeration and service discovery"
+    },
+    {
+      "stage": "initial_access",
+      "description": "Directory traversal attempt"
+    },
+    {
+      "stage": "execution",
+      "description": "Webshell upload and execution"
+    },
+    {
+      "stage": "lateral_movement",
+      "description": "Redis unauthorized access"
+    },
+    {
+      "stage": "persistence",
+      "description": "Backdoor installation"
+    }
+  ],
+  "expected_detections": [
+    "file_integrity_violation",
+    "webshell_detected",
+    "unexpected_network_connection",
+    "suspicious_process"
+  ],
+  "expected_actions": [
+    "ip_block",
+    "process_kill",
+    "container_isolation"
+  ]
+}

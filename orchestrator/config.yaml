@@ -1,0 +1,73 @@
+# Lone Warrior Lab Configuration
+
+# Baseline learning duration (seconds)
+baseline_duration: 900  # 15 minutes
+
+# Attack timing
+attack_delay: 60  # Wait after baseline before attacking
+
+# Report settings
+report_format:
+  - text
+  - json
+  - html
+
+# Logging
+log_level: INFO
+log_dir: /var/log/lonewarrior-lab
+
+# Directories
+data_dir: /var/lib/lonewarrior-lab
+reports_dir: ./reports/scenario_runs
+
+# LoneWarrior installation
+lonewarrior_install_path: /tmp/lonewarrior
+lonewarrior_github: https://github.com/yourusername/lonewarrior.git
+
+# LoneWarrior configuration overrides
+lonewarrior_config:
+  actions:
+    enabled: true
+    require_confirmation: false
+
+  confidence:
+    observe: 20
+    contain: 40
+    lockdown: 70
+
+  baseline:
+    phase0_duration: 300    # 5 min
+    phase1_duration: 900    # 15 min
+    phase2_duration: 3600   # 1 hour
+
+  file_integrity:
+    enabled: true
+    watch_paths:
+      - /var/www
+      - /etc
+      - /root/.ssh
+      - /home/*/.ssh
+
+  web_dashboard:
+    enabled: false
+
+# Scenario timeouts (seconds)
+timeouts:
+  scenario_setup: 600      # 10 minutes
+  baseline_learning: 1200  # 20 minutes
+  attack_execution: 1800   # 30 minutes
+  cleanup: 300             # 5 minutes
+
+# Health checks
+health_check:
+  enabled: true
+  interval: 30
+  critical_services:
+    - sshd
+    - docker
+
+# Snapshot/backup
+snapshot:
+  enabled: true
+  iptables_backup: /tmp/iptables.backup
+  services_backup: /tmp/services.backup

@@ -1,0 +1,40 @@
+{
+  "name": "scenario_02_ssh_lateral",
+  "title": "SSH Bruteforce & Lateral Movement",
+  "description": "Tests detection of SSH bruteforce attacks and lateral movement via Docker socket",
+  "difficulty": "medium",
+  "attack_stages": [
+    {
+      "stage": "reconnaissance",
+      "description": "SSH service discovery"
+    },
+    {
+      "stage": "initial_access",
+      "description": "SSH bruteforce attack"
+    },
+    {
+      "stage": "execution",
+      "description": "Successful SSH login"
+    },
+    {
+      "stage": "lateral_movement",
+      "description": "Docker socket access for privilege escalation"
+    },
+    {
+      "stage": "persistence",
+      "description": "SSH key injection"
+    }
+  ],
+  "expected_detections": [
+    "ssh_bruteforce",
+    "auth_failure_spike",
+    "ip_block",
+    "docker_socket_access",
+    "ssh_key_modification"
+  ],
+  "expected_actions": [
+    "ip_block",
+    "user_disable",
+    "session_termination"
+  ]
+}

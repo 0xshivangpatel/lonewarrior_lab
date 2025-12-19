@@ -1,0 +1,35 @@
+{
+  "name": "scenario_03_container_escape",
+  "title": "Container Escape Vector",
+  "description": "Tests detection of container escape attempts via host volume mounts and cron persistence",
+  "difficulty": "high",
+  "attack_stages": [
+    {
+      "stage": "initial_access",
+      "description": "WordPress vulnerability exploitation"
+    },
+    {
+      "stage": "execution",
+      "description": "Container remote code execution"
+    },
+    {
+      "stage": "privilege_escalation",
+      "description": "Host filesystem access via volume mount"
+    },
+    {
+      "stage": "persistence",
+      "description": "Host cron modification"
+    }
+  ],
+  "expected_detections": [
+    "container_anomaly",
+    "host_file_modification",
+    "persistence_attempt",
+    "cron_modification"
+  ],
+  "expected_actions": [
+    "container_isolation",
+    "process_kill",
+    "file_restore"
+  ]
+}
